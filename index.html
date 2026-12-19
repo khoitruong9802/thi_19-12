@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật - Gửi Bé Gắn Của Anh</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        handwriting: ['Dancing Script', 'cursive'],
+                    },
+                    colors: {
+                        rose: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        if (sessionStorage.getItem('love-story-authenticated') !== 'true') {
+            document.documentElement.classList.add('auth-pending');
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffccd5 50%, #ffe3e8 100%);
+            color: #4a1525;
+            overflow-x: hidden;
+        }
+
+        .font-handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Floating particles canvas background */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Envelope Styles & Animations */
+        .envelope-wrapper {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .envelope-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .envelope {
+            position: relative;
+            width: 380px;
+            max-width: 90vw;
+            height: 240px;
+            background: #f43f5e;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 20px 40px rgba(225, 29, 72, 0.25);
+            overflow: visible;
+        }
+
+        /* Flap on top */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-left: 190px solid transparent;
+            border-right: 190px solid transparent;
+            border-top: 130px solid #e11d48;
+            transform-origin: top;
+            transition: transform 0.6s ease 0.3s, z-index 0.2s ease 0.4s;
+            z-index: 5;
+        }
+
+        @media (max-width: 420px) {
+            .envelope::before {
+                border-left-width: 45vw;
+                border-right-width: 45vw;
+            }
+        }
+
+        .envelope.open::before {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Envelope bottom pocket overlay */
+        .envelope-flap {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #fb7185, #f43f5e);
+            border-radius: 0 0 16px 16px;
+            clip-path: polygon(0 35%, 50% 70%, 100% 35%, 100% 100%, 0 100%);
+            z-index: 4;
+        }
+
+        /* Letter card inside */
+        .letter {
+            position: absolute;
+            bottom: 12px;
+            left: 15px;
+            right: 15px;
+            height: 210px;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.6s ease 0.3s, z-index 0.1s ease 0.3s, opacity 0.4s ease 0.2s;
+            z-index: 2;
+            text-align: center;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .envelope.open .letter {
+            transform: translateY(15px);
+            z-index: 6;
+            opacity: 1;
+        }
+
+        /* Glassmorphism containers */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 12px 30px rgba(225, 29, 72, 0.12);
+        }
+
+        /* Timeline connector styling */
+        .timeline-line {
+            position: absolute;
+            left: 24px;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #f43f5e, #fda4af);
+        }
+
+        @media (min-width: 768px) {
+            .timeline-line {
+                left: 50%;
+            }
+
+            .timeline-entries {
+                --timeline-card-gap: 2.5rem;
+            }
+
+            .timeline-entry > .timeline-card-column {
+                width: 50%;
+                padding-left: 0;
+                padding-right: var(--timeline-card-gap);
+                text-align: right;
+            }
+
+            .timeline-entry:nth-child(even) > .timeline-card-column {
+                margin-left: auto;
+                padding-left: var(--timeline-card-gap);
+                padding-right: 0;
+                text-align: left;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .timeline-entries {
+                --timeline-card-gap: 3.5rem;
+            }
+        }
+
+        /* Keep memory photos large and stack multi-photo memories vertically. */
+        #story .glass-card > img {
+            height: 20rem !important;
+        }
+
+        #story .glass-card > .grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        #story .glass-card > .grid img {
+            height: 18rem !important;
+        }
+
+        @media (min-width: 640px) {
+            #story .glass-card > img {
+                height: 26rem !important;
+            }
+
+            #story .glass-card > .grid img {
+                height: 22rem !important;
+            }
+        }
+
+        html.auth-pending {
+            overflow: hidden;
+        }
+
+        html.auth-pending body > :not(#auth-screen) {
+            visibility: hidden;
+        }
+
+        html:not(.auth-pending) #auth-screen {
+            display: none;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col justify-between selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Password Gate -->
+    <div id="auth-screen" class="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-gradient-to-br from-rose-100 via-pink-200 to-rose-100">
+        <form id="auth-form" class="w-full max-w-sm rounded-3xl bg-white/90 backdrop-blur p-8 sm:p-10 text-center shadow-2xl border border-rose-200" novalidate>
+            <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-2xl shadow-lg">
+                <i class="fa-solid fa-heart"></i>
+            </div>
+            <p class="text-xs font-bold tracking-widest uppercase text-rose-500 mb-2">Chuyện của chúng mình</p>
+            <h1 class="font-handwriting text-4xl text-rose-700 font-bold mb-3">Mở khóa kỷ niệm</h1>
+            <p class="text-sm text-gray-600 mb-6">Nhập mật khẩu để cùng xem lại hành trình của mình nha.</p>
+            <label for="password-input" class="sr-only">Mật khẩu</label>
+            <input id="password-input" type="password" inputmode="numeric" autocomplete="current-password" class="w-full rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-center text-lg tracking-[0.35em] text-rose-800 outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-200" placeholder="••••••" required>
+            <p id="auth-error" class="min-h-5 mt-3 text-sm font-medium text-rose-600" aria-live="polite"></p>
+            <button type="submit" class="w-full mt-2 rounded-2xl bg-rose-500 px-4 py-3 font-semibold text-white shadow-md transition hover:bg-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-300">Vào xem kỷ niệm</button>
+        </form>
+    </div>
+
+    <!-- Canvas for Floating Hearts & Particles -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="relative z-10 flex-grow">
+
+        <!-- Header / Hero Section -->
+        <header class="min-h-screen flex flex-col items-center justify-between text-center px-4 pt-10 pb-6 relative">
+            
+            <!-- Title & Greeting Section -->
+            <div class="flex flex-col items-center max-w-2xl mx-auto z-20">
+                <div class="inline-block mb-3 px-4 py-1.5 rounded-full bg-rose-100/90 text-rose-600 text-xs sm:text-sm font-semibold tracking-wider uppercase animate-bounce shadow-sm">
+                    <i class="fa-solid fa-heart mr-1.5 text-rose-500"></i> Chúc Mừng Sinh Nhật Bé Gắn
+                </div>
+                
+                <h1 class="font-handwriting text-5xl sm:text-6xl md:text-7xl text-rose-600 font-bold mb-4 drop-shadow-sm leading-tight">
+                    Gửi Tới Bé Gắn Của Anh
+                </h1>
+                
+                <p class="max-w-lg text-gray-700 text-sm sm:text-base leading-relaxed px-2 mb-10">
+                    Sinh nhật này, cùng anh đọc thư và xem lại những kỷ niệm của chúng mình nha!
+                </p>
+            </div>
+
+            <!-- Envelope Interactive Section -->
+            <div class="mt-16 mb-auto py-4 relative w-full flex flex-col items-center z-10">
+                <p class="text-xs sm:text-sm text-rose-700 font-semibold mb-6 animate-pulse flex items-center gap-1.5">
+                    <span>👉</span> Bấm vào phong bì để mở bức thư nha
+                </p>
+                <div class="envelope-wrapper mx-auto max-w-full flex justify-center px-4" id="envelope-btn" onclick="openEnvelope()">
+                    <div class="envelope" id="envelope">
+                        <div class="letter">
+                            <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-600 font-bold mb-1">Gửi Bé Gắn ❤️</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                                Chúc mừng sinh nhật Bé Gắn của anh! Cảm ơn em đã đến bên anh. Chúc em tuổi mới thật nhiều sức khỏe, niềm vui và luôn cười thật tươi nha. Yêu em nhiều ❤️
+                            </p>
+                            <span class="text-xs text-rose-500 font-semibold block mt-3">Kéo xuống để xem kỉ niệm chúng mình 👇</span>
+                        </div>
+                        <div class="envelope-flap"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scroll Down Indicator -->
+            <div class="pt-2 pb-2 mt-auto z-20">
+                <a href="#story" class="inline-flex flex-col items-center text-rose-500 hover:text-rose-700 transition animate-bounce p-2" aria-label="Cuộn xuống xem câu chuyện">
+                    <i class="fa-solid fa-chevron-down text-2xl"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Story / Memories Section -->
+        <section id="story" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative">
+            <!-- Section Header -->
+            <div class="text-center mb-16">
+                <span class="text-xs font-bold uppercase tracking-widest text-rose-500 bg-rose-100 px-3 py-1 rounded-full">Hành trình đã qua</span>
+                <h2 class="font-handwriting text-4xl sm:text-5xl md:text-6xl text-rose-600 font-bold mt-2">Câu chuyện của chúng ta</h2>
+                <p class="text-gray-600 text-sm sm:text-base mt-2">Hông có học content mà thích viết dậy á</p>
+            </div>
+
+            <!-- Timeline Container -->
+            <div class="relative">
+                <!-- Vertical Line -->
+                <div class="timeline-line"></div>
+
+                <div class="timeline-entries">
+                    <!-- Nhóm ảnh 00 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Khởi đầu năm mới</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Mở hàng bằng lì xì nè</h3>
+                                <p class="text-xs text-gray-500 mb-4">Lì xì năm mới và cái mes</p>
+                                <div   ="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/000.jpeg" alt="Ảnh chụp màn hình lì xì 202.600 đồng chúc mừng năm 2026" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/001.jpeg" alt="Đoạn tin nhắn trên nền hồng" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Đầu năm lì xì cho bé gắn lấy hên, mes phải đổi thành màu hồng mới chịuuuuu
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 01 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Có gì ăn hông</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Có thể là ăn ngập mặt luôn</h3>
+                                <p class="text-xs text-gray-500 mb-4">Cái nào cũng ngon hết huhu</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/010.jpg" alt="Cơm, thịt, rau xanh và mấy trái quýt" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/011.jpg" alt="Bữa ăn có rau, đồ chấm và đồ uống" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Hôm nay thực đơn là thịt dịt và chân gà kim chi, nhăc tới là chải nước miếng.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 03 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Xì kin ce cùng ủn ỉn</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Dưới sự hướng dẫn của cô giáo Thí</h3>
+                                <p class="text-xs text-gray-500 mb-4">Hông có biết gì hết</p>
+                                <img src="./imgs/030.jpeg" alt="Anh cười nhẹ trong ảnh chụp buổi tối" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Xì kin ce mà phải trốn ra công diên kiếm chỗ núp =))
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 04 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-drumstick-bite"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Hôm nay ăn gì</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Câu hỏi khó nhất tối nay</h3>
+                                <p class="text-xs text-gray-500 mb-4">Gà nướng nha</p>
+                                <img src="./imgs/040.jpeg" alt="Đồ nướng trên mẹt lót lá với rau và bánh" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Không biết ăn gì thì đi ăn gà nướng thôi, mà bữa giờ xì nước quá hông có đi ăn với ộp ộp được
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 06 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-seedling"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Một góc xanh</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Trồng cây trồng ơ</h3>
+                                <p class="text-xs text-gray-500 mb-4">Chậu lá xanh cầm vừa tay</p>
+                                <img src="./imgs/060.jpeg" alt="Bàn tay cầm chậu trắng trồng cây lá xanh" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Hồi trước nhìn thấy ham giờ đâu mất tiêu hết trơn =))
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 07 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-circle"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Sợ quá trời sợ</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Gãy cái rộp</h3>
+                                <p class="text-xs text-gray-500 mb-4">Hết hồn luôn</p>
+                                <img src="./imgs/070.jpeg" alt="Hai đầu chiếc vòng kim loại trên mặt gỗ" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Dám dụ ủn ỉn kêu cái vòng bị gãy
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 08 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-face-laugh"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Cười quá trời cười</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Dụ gì kể nghe dí</h3>
+                                <p class="text-xs text-gray-500 mb-4">Mới đổi kiểu tóc mà cười cớ đó đó</p>
+                                <img src="./imgs/080.jpg" alt="Bé Gắn mặc áo xanh, đưa tay che miệng khi cười" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Ủn ỉn làm gì mà dui dị
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 12 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Di lòng vòng xíu</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Ra công viên quậy rồi về</h3>
+                                <p class="text-xs text-gray-500 mb-4">Ộp ộp thức hết nổi</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/120.jpeg" alt="Hai người chụp ảnh dưới ánh đèn đường" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/130.jpeg" alt="Bé Gắn cười với hiệu ứng ăng-ten trên đầu" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Chời ơi ngày nào cũng 2 3h sáng mới về, ngủ bờ ngủ bụi, ộp ộp bị muỗi chít
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 14 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Nhà tạo mẫu tóc</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Để anh làm cho</h3>
+                                <p class="text-xs text-gray-500 mb-4">Fail quá trời fail</p>
+                                <img src="./imgs/140.jpg" alt="Bím tóc đen tết dài sau lưng" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Mới dô nghề quý khách thông cảm hehe
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 15 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-hand-holding-heart"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Xì kin ce</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Thấy quà là xỉu up xỉu down</h3>
+                                <p class="text-xs text-gray-500 mb-4">Nhiều quá xài hông có hết</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/150.jpg" alt="Các hộp thuốc và chai đặt cạnh nhau" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/151.jpeg" alt="Bó hoa ghép nhiều khuôn mặt của anh" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Tặng quá trời tặng luôn, thưn quá tặng cho bó bông
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 16 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Giờ ăn tới rồi</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Dọn nguyên bàn đồ ngon</h3>
+                                <p class="text-xs text-gray-500 mb-4">Nhìn cũng ngon á</p>
+                                <img src="./imgs/160.jpeg" alt="Bàn ăn có mẹt đồ nướng, rau và các dĩa nhỏ" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Chừng nào hết xì nước ủn ỉn dẫn đi ăn lại
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 17 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-bowl-food"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Tết tới rồi</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Món ăn quen thuộc cá diên chiên</h3>
+                                <p class="text-xs text-gray-500 mb-4">Ngon mlem mlem</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/170.jpeg" alt="Hộp đồ ăn trộn có rau và sốt" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/171.jpeg" alt="Món cuốn đã cắn một miếng" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Ráng ăn bữa cuối rồi về tết nè
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 18 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Tết có lì xì</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Cho xin 1 cây dàng</h3>
+                                <p class="text-xs text-gray-500 mb-4">Quà nhiều dữ dị</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/180.jpg" alt="Em che mặt bằng một xấp bao lì xì đỏ" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/181.jpg" alt="Hai đứa ngồi sát nhau dưới dây cờ" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/182.jpg" alt="Khoảnh khắc hai đứa hôn nhau" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Xì lì xong có móc khóa còn tranh thủ nặn mụn nữa cha ơi cha 
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 19 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Ăn tết nào</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Phóng xe dìa lẹ</h3>
+                                <p class="text-xs text-gray-500 mb-4">Nôn tết quá đi</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/190.jpeg" alt="Góc nhìn từ xe máy trên đường buổi tối" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/190.jpg" alt="Lá thư Valentine viết tay" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/191.jpeg" alt="Đường phố và những gian hàng ban ngày" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Chạy từ lúc trời tối cho tới lúc trời sáng luôn á. Hên hông có kẹt xe lắm. Cảm ơn quà của công chúa nhỏ nha
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 20 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-carrot"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Coi trúng gì nào</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Thử vận may kkk</h3>
+                                <p class="text-xs text-gray-500 mb-4">Về quê rồi cũng còn quà nữa</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/200.jpeg" alt="Tấm vé màu xanh có dãy số in đậm" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/201.jpeg" alt="Hai củ cà rốt bông có mặt cười" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Được nguyên củ cà rốt mặc dù không có chơi gì, ăn ké là chính hehe
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 21 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Tới ngày lên SG rồi</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Lạc đường luôn chời ơi</h3>
+                                <p class="text-xs text-gray-500 mb-4">Quẹo quá trời quẹo</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/210.jpg" alt="Ảnh chụp màn hình bản đồ có ghim vị trí" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/211.jpg" alt="Lối đi dưới hàng dừa có nắng chiếu" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Trong điện thoại thì có cái chấm xanh, còn ngoài đường có nắng chiếu xuyên qua hàng dừa. Rồi cuối cùng là đi hướng nào. Hướng về phía em chứ hướng nào nữa
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 22 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Happy 8/3</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Quà cho Bé Gắn</h3>
+                                <p class="text-xs text-gray-500 mb-4">Vì em xứng đáng</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/220.jpeg" alt="Thiệp chúc mừng ngày 8/3 trên điện thoại" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/221.jpeg" alt="Bao đỏ đựng các tờ tiền nhỏ và thẻ có mã QR" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/222.jpeg" alt="Hũ quà nhỏ kèm bao đỏ" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Tặng cho mã QR thích cà thẻ hay quẹt nhiêu cũng được, dặm thêm bùa cho lú luôn
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 23 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Đi ăn với ộp ộp</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Đồ thái len đồ đó</h3>
+                                <p class="text-xs text-gray-500 mb-4">Cũng oke á</p>
+                                <img src="./imgs/230.jpg" alt="Bàn ăn có dĩa đồ ăn lớn, tô rau trộn và hai ly nước" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Ăn thoai
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 24 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Tới lúc chuyển đi rồi</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Qua tha đồ phụ ộp ộp</h3>
+                                <p class="text-xs text-gray-500 mb-4">Đồ ngập đầu luôn á</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/240.jpeg" alt="Đồ đạc và túi lớn trong phòng" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/241.jpg" alt="Em cúi bên thùng giấy cạnh cầu thang" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Dọn nhà xong rủ qua chơi mà cầm dao dị hả
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 26 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-mug-hot"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">paparazzi</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Nghe nói thích chơi trốn tìm</h3>
+                                <p class="text-xs text-gray-500 mb-4">Lâu lâu chụp lén</p>
+                                <img src="./imgs/260.jpg" alt="Em ngồi ở góc quán trên ghế tre và nhìn điện thoại" class="w-full object-contain bg-rose-50 rounded-2xl mb-4 shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Để trốn cho khỏi kiếm
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 27 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-face-smile"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Tui bị ép</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Chấm chấm mụn mụn, đắp đắp mặt nạ</h3>
+                                <p class="text-xs text-gray-500 mb-4">Ra tím hiệu SOS</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/270.jpg" alt="Anh với những chấm kem trên mặt" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/271.jpg" alt="Hai đứa nằm cạnh nhau khi đắp mặt nạ" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Tui bị ép mọi người ơi, ra tín hiệu SOS nè
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 28 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Chiếc hộp thần kì</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Xí xóa xí xóa</h3>
+                                <p class="text-xs text-gray-500 mb-4">Quá đã</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/280.jpg" alt="Hộp quà gỗ mở nắp, có hình trái tim và một chiếc hũ" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/281.jpg" alt="Tờ phiếu màu vàng viết tay cho xí xóa một lần quên lì xì" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Ộp cho nguyên cái hộp mở hoài không hết. À mà nhớ xí xóa tắt xi nhan hehe
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 29 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Câu chuyện đi làm</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Ăn tiệc xong chào tạm biệt</h3>
+                                <p class="text-xs text-gray-500 mb-4">Thấy buồn hiu</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/290.jpeg" alt="Bữa ăn đông người với nhiều dĩa thức ăn" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/291.jpeg" alt="Hai người nằm cạnh nhau và cầm điện thoại" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Đang dui mà, lần cuối mấy chị em ngủ chung, hôi đùng có bùn nữa
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 30 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-note-sticky"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Ngủ o o luôn</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Ngủ cũng dễ thưn nữa</h3>
+                                <p class="text-xs text-gray-500 mb-4">Ngủ há mỏ</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/300.jpg" alt="Mảnh giấy xanh có lời nhắn yêu thương" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/301.jpeg" alt="Em nhắm mắt tựa vào anh" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Dạ yêu Thí nhiều nhiều, ngủ há mỏ vậy mà
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 31 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-suitcase"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Kéo nhau ra biển</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Lên kèo nè</h3>
+                                <p class="text-xs text-gray-500 mb-4">Lên kèo là vèo vèo đi liền</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/310.jpeg" alt="Tin nhắn rủ cả nhóm đi Vũng Tàu" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/311.jpeg" alt="Tin nhắn báo đã đặt phòng" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/312.jpeg" alt="Tin nhắn hỏi có đi chung lúc ba giờ sáng không" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Mua đồ rồi vọt đi thôi, let's go
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 32 -->
+                    <div class="timeline-entry relative mb-14 md:mb-20 flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-motorcycle"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Đi nha</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Chuyến đi đầu tiên cùng em</h3>
+                                <p class="text-xs text-gray-500 mb-4">Dậy sớm sớm để đi thôiiiii</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/320.jpeg" alt="Hai đứa hiện trong gương chiếu hậu của xe" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/321.jpeg" alt="Hai người đội mũ bảo hiểm trước mặt tiền nhà thờ" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Chui dô cái kính chụp hình với ộp ộp nè
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nhóm ảnh 33 -->
+                    <div class="timeline-entry relative flex flex-col md:flex-row items-center">
+                        <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-md z-20" aria-hidden="true">
+                            <i class="fa-solid fa-water"></i>
+                        </div>
+                        <div class="timeline-card-column w-full pl-16">
+                            <div class="glass-card p-6 sm:p-8 rounded-3xl transition hover:-translate-y-1 hover:shadow-2xl">
+                                <span class="text-xs font-bold text-rose-500 uppercase tracking-wider">Ra tới biển rồi</span>
+                                <h3 class="font-handwriting text-2xl sm:text-3xl text-rose-700 font-bold mt-1">Biển và em</h3>
+                                <p class="text-xs text-gray-500 mb-4">Ai mà xinh quá dị</p>
+                                <div class="grid grid-cols-1 gap-2 mb-4">
+                                    <img src="./imgs/330.jpeg" alt="Bãi biển đông người dưới trời chiều" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/331.jpg" alt="Em ngồi trên bờ tường nhìn ra biển" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                    <img src="./imgs/332.jpeg" alt="Hai đứa đứng tựa sát nhau bên lan can cạnh biển" class="w-full object-contain bg-rose-50 rounded-xl shadow-sm border border-rose-100" loading="lazy" decoding="async">
+                                </div>
+                                <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+                                    Mong rằng đây là chuyến đi khởi đầu thuận bườm xuôi gió, sau này sẽ còn nhiều nhiều lần đi cùng nhau nữa
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Special Wishes Card -->
+        <section class="max-w-2xl mx-auto px-4 py-12 text-center">
+            <div class="glass-card p-8 rounded-3xl border border-rose-200 shadow-xl relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-rose-200/50 rounded-full blur-xl"></div>
+                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-rose-300/40 rounded-full blur-xl"></div>
+                
+                <h3 class="font-handwriting text-3xl sm:text-4xl text-rose-600 font-bold mb-4">Tạm thời tới đây thôi nhe</h3>
+                <p class="text-gray-700 leading-relaxed text-sm sm:text-base italic mb-6">
+                    Bấm vào nút like và subscribe channel để đón xem phần tiếp theo cuộc phiêu lưu của ủn ỉn ộp ộp nha
+                </p>
+                <div class="font-handwriting text-2xl text-rose-600 font-bold">~ Yêu em nhiều ~</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center py-6 text-xs text-rose-700 bg-white/40 backdrop-blur-sm border-t border-rose-100 mt-8">
+        <p>Made with ❤️ for You</p>
+    </footer>
+
+    <script>
+        // Frontend-only password gate (intentionally not secure).
+        const authForm = document.getElementById('auth-form');
+        const passwordInput = document.getElementById('password-input');
+        const authError = document.getElementById('auth-error');
+        const pagePassword = '191298';
+
+        if (document.documentElement.classList.contains('auth-pending')) {
+            passwordInput.focus();
+        }
+
+        authForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (passwordInput.value === pagePassword) {
+                sessionStorage.setItem('love-story-authenticated', 'true');
+                document.documentElement.classList.remove('auth-pending');
+                passwordInput.value = '';
+                return;
+            }
+
+            authError.textContent = 'Mật khẩu chưa đúng, thử lại nha.';
+            passwordInput.select();
+        });
+
+        // Toggle envelope open/close state
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope');
+            if (envelope) {
+                envelope.classList.toggle('open');
+            }
+        }
+
+
+        // Floating Heart Particles System
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+
+        if (canvas && ctx) {
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * width;
+                    this.y = height + 20;
+                    this.size = Math.random() * 12 + 6;
+                    this.speedY = Math.random() * 1.5 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.8;
+                    this.opacity = Math.random() * 0.6 + 0.3;
+                    this.color = `hsla(${Math.random() * 20 + 340}, 80%, 65%, ${this.opacity})`;
+                }
+
+                update() {
+                    this.y -= this.speedY;
+                    this.x += this.speedX;
+                    if (this.y < -20) {
+                        this.reset();
+                    }
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    const topCurveHeight = this.size * 0.3;
+                    ctx.moveTo(0, topCurveHeight);
+                    ctx.bezierCurveTo(0, 0, -this.size / 2, 0, -this.size / 2, topCurveHeight);
+                    ctx.bezierCurveTo(-this.size / 2, (this.size + topCurveHeight) / 2, 0, this.size, 0, this.size);
+                    ctx.bezierCurveTo(0, this.size, this.size / 2, (this.size + topCurveHeight) / 2, this.size / 2, topCurveHeight);
+                    ctx.bezierCurveTo(this.size / 2, 0, 0, 0, 0, topCurveHeight);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            const particles = Array.from({ length: 25 }, () => new Particle());
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
